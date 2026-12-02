@@ -10,7 +10,6 @@ struct Triangle { Vertex a, b, c; };
 struct Settings { int width=120, height=68; float angle=0, light=1.0f, density=1.0f, opacity=1.0f, dissolve=0.0f, time=0.0f; std::string charset=" .:-=+*#%@"; };
 class Renderer {
  public:
-  std::string renderMesh(Settings settings, const std::vector<Triangle>& mesh) const;
   std::string renderShowcase(Settings settings, float time) const;
   // Each cell is packed as 0x00RRGGBB with the ASCII code in the high byte.
   std::vector<uint32_t> renderShowcaseCells(Settings settings, float time) const;

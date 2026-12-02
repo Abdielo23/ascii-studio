@@ -22,14 +22,6 @@ Color spectrum(float phase) {
   phase=std::fmod(phase,6.f);if(phase<0)phase+=6.f;int a=(int)phase;return mix(colors[a],colors[(a+1)%6],phase-a);
 }
 void colorVertex(Vertex& v, Color c) { v.r=c[0];v.g=c[1];v.b=c[2]; }
-std::string serialize(const Settings& s,const std::vector<char>& chars,const std::vector<float>& r,const std::vector<float>& g,const std::vector<float>& b) {
-  std::string out;out.reserve(chars.size()*18);char hex[8];
-  for(int y=0;y<s.height;y++) { for(int x=0;x<s.width;x++) { int i=y*s.width+x;
-    if(chars[i]==' '){out+="<span> </span>";continue;}
-    std::snprintf(hex,sizeof(hex),"#%02x%02x%02x",(int)(r[i]*255),(int)(g[i]*255),(int)(b[i]*255));out+="<i style=\"color:";out+=hex;out+="\">";out+=chars[i];out+="</i>";
-  } if(y<s.height-1)out+="<br/>"; }
-  return out;
-}
 std::string serializeCells(const Settings& s,const std::vector<uint32_t>& cells) {
   std::string out; out.reserve(cells.size()*14); char hex[8];
   for(int y=0;y<s.height;y++){for(int x=0;x<s.width;x++){uint32_t p=cells[y*s.width+x];char ch=static_cast<char>(p>>24);if(ch==' '||ch=='\0'){out+="<span> </span>";continue;}std::snprintf(hex,sizeof(hex),"#%06x",p&0xffffff);out+="<i style=\"color:";out+=hex;out+="\">";out+=ch;out+="</i>";}if(y<s.height-1)out+="<br/>";}
@@ -119,8 +111,11 @@ std::vector<Triangle> makeBetta(float time,float cx,float cz,float scale) {
 namespace {
 std::vector<Triangle> makeFishForm(float time,int kind,float cx,float cz,float scale) {
   std::vector<Triangle> out;
-  const float beat=time*1.7f,heading=.30f*std::sin(time*.31f+kind*.35f),bob=.10f*std::sin(time*.42f+kind*.55f),travel=.40f*std::sin(time*.18f+kind*.32f);
-  auto pose=[&](Vec3 p){float q=std::clamp((p.x+.82f)/1.95f,0.f,1.f);p.z+=.09f*std::sin(beat-q*4.7f)*q;p.x+=.055f*std::sin(beat-q*4.7f)*q;float x=p.x*std::cos(heading)-p.z*std::sin(heading),z=p.x*std::sin(heading)+p.z*std::cos(heading);return Vec3{cx+travel+x*scale,p.y+.045f*std::sin(time*.27f+kind),cz+z*scale+bob};};
+  const float beat=time*1.7f,heading=.30f*std::sin(time*.31f+kind*.35f)+(kind==4?pi:0.f),bob=.10f*std::sin(time*.42f+kind*.55f),travel=.40f*std::sin(time*.18f+kind*.32f);
+  // The model's vertical axis is z, so heading must rotate in the x/y plane.
+  // Give the second follower the opposite heading so the school reads as two
+  // independently swimming fish instead of duplicated left-facing silhouettes.
+  auto pose=[&](Vec3 p){float q=std::clamp((p.x+.82f)/1.95f,0.f,1.f);p.z+=.09f*std::sin(beat-q*4.7f)*q;p.x+=.055f*std::sin(beat-q*4.7f)*q;float x=p.x*std::cos(heading)-p.y*std::sin(heading),y=p.x*std::sin(heading)+p.y*std::cos(heading);return Vec3{cx+travel+x*scale,y+.045f*std::sin(time*.27f+kind),cz+p.z*scale+bob};};
   const std::array<Color,6> palette{{{.02f,.73f,.98f},{.49f,.25f,.97f},{.88f,.09f,.19f},{1.f,.63f,.08f},{.03f,.78f,.67f},{.91f,.91f,.86f}}};Color base=palette[std::clamp(kind,0,5)];
   auto pigment=[&](Vec3 p,float o=0){float w=.5f+.5f*std::sin(time*.22f+p.x*1.6f+p.z*3.1f+o);float k=.72f+.28f*w;return Color{std::min(1.f,base[0]*k+.08f*w),std::min(1.f,base[1]*k+.09f*w),std::min(1.f,base[2]*k+.12f*w)};};
   auto tri=[&](Vec3 aa,Vec3 bb,Vec3 cc,Color ca,Color cb,Color cd){Vec3 a=pose(aa),b=pose(bb),c=pose(cc),n=norm(cross(b-a,c-a));out.push_back({{a,n,ca[0],ca[1],ca[2]},{b,n,cb[0],cb[1],cb[2]},{c,n,cd[0],cd[1],cd[2]}});};
@@ -185,14 +180,6 @@ void Renderer::rasterize(const Triangle& t,const Settings& s,std::vector<float>&
   }
 }
 
-std::string Renderer::renderMesh(Settings s,const std::vector<Triangle>& mesh)const {
-  s.width=std::clamp(s.width,24,240);s.height=std::clamp(s.height,16,150);
-  std::vector<float>d(s.width*s.height,0),r(s.width*s.height),g(s.width*s.height),b(s.width*s.height);
-  std::vector<char>c(s.width*s.height,' ');
-  for(const auto& triangle:mesh)rasterize(triangle,s,d,r,g,b,c);
-  return serialize(s,c,r,g,b);
-}
-
 std::vector<uint32_t> Renderer::renderShowcaseCells(Settings s,float time)const {
   using namespace choreography;
   const int w=std::clamp(s.width,24,320),h=std::clamp(s.height,16,180);s.width=w*2;s.height=h*2;s.time=time;s.angle=.025f*std::sin(time*camera_drift_rate);
@@ -226,7 +213,8 @@ std::vector<uint32_t> Renderer::renderShowcaseCells(Settings s,float time)const 
   if(time>=fish_cloud&&time<stem_form){auto source=makeSchool(time),cloud=makeCloud(time);renderMorph(source,cloud,smooth(fish_cloud,stem_form,time),2100,.14f);}
   if(time>=stem_form&&time<bud_form){auto cloud=makeCloud(time),stem=makeRosePlant(time,0.f,false);renderMorph(cloud,stem,smooth(stem_form,bud_form,time),2400,.075f);}
   if(time>=bud_form){
-    float bloom=smooth(bloom_start,bloom_full,time);auto rose=makeRosePlant(time,bloom,true);s.density=2.2f;renderMesh(rose);
+    float bloom=smooth(bloom_start,bloom_full,time);auto rose=makeRosePlant(time,bloom,true);s.density=2.2f;
+    float roseIn=smooth(bud_form,bud_form+.8f,time);renderMesh(rose,roseIn);
   }
 
   // Resolve a 2x2 supersampled raster into stable character cells. Coverage

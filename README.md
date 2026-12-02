@@ -1,10 +1,10 @@
 # ASCII animation
 
-A browser based ASCII animation rendered by a C++17 triangle rasterizer compiled to WebAssembly. The reusable engine handles perspective projection, directional lighting, a depth buffer, character shading, and color. Its current scenes are a procedural butterfly and betta fish.
+A browser based ASCII animation rendered by a C++17 triangle rasterizer compiled to WebAssembly. The reusable engine handles perspective projection, directional lighting, a depth buffer, character shading, and color. Its scenes follow a procedural butterfly, betta fish and school, and a blooming rose.
 
 ## Local run
 
-Place `weird-fishes.mp3` in `~/Downloads`, then run:
+Put the test track at `~/Downloads/weird-fishes.mp3`, then run:
 
 ```sh
 npm install
@@ -12,7 +12,7 @@ npm run engine:wasm
 npm run dev
 ```
 
-The Vite development server reads the audio from Downloads and serves it through a local only route. The file is not copied into `public/` or `dist/` and is not included in production builds. If the audio file is unavailable, the screen remains black and offers Retry once initialization fails.
+The Vite development server reads the MP3 from Downloads and serves it through a local-only route. The audio file stays outside the project, is not copied into `public/` or `dist/`, and is excluded from Git. If the file is missing, the screen offers Retry after initialization fails.
 
 ## Build
 
@@ -22,11 +22,9 @@ npm run engine:wasm
 npm run build
 ```
 
-`engine/include/choreography.hpp` holds all cue timings in seconds on the decoded audio playback clock. The MP3 is deliberately excluded from production artifacts; a hosted build therefore needs an appropriately licensed audio source before it can start.
+`engine/include/choreography.hpp` holds all cue timings in seconds on the decoded audio playback clock. The MP3 stays local and is never bundled into builds.
 
-## GitHub Pages
-
-The production build uses the `/ascii-studio/` Vite base and the Pages workflow compiles the C++ engine with Emscripten before building the site. To enable deployment, add the repository Actions variable `ASCII_STUDIO_AUDIO_URL` with an authorized MP3 URL. The audio host must allow cross-origin requests from `https://abdielo23.github.io` and serve the complete track; the URL is public because it is embedded in the browser bundle. Without this variable, CI still builds and uploads the artifact, but intentionally skips deployment. The development-only `/__local_audio__/` endpoint is never included in a production build.
+GitHub Actions runs the native WebAssembly and frontend production builds on pushes to `main` and pull requests. The workflow does not publish the site.
 
 The supplied track was checked locally with `ffprobe` and an RMS/silence scan. The final sustained silence begins at 313.69 seconds. The fish transformations now begin at 145 seconds; the rose starts forming at 202 seconds, begins blooming at 217 seconds, reaches full bloom at 241 seconds, and reveals the final line at 242 seconds. This gives the rose more than a minute on screen before the final fade. The butterfly-to-fish handoff is placed around the rise near 58 seconds.
 

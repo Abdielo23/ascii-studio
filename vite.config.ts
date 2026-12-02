@@ -26,9 +26,7 @@ function localAudio() {
   }
 }
 
-export default defineConfig(({ command }) => ({
+export default defineConfig({
   plugins: [react(), localAudio()],
-  // Vite's dev server stays at /; the project Pages site is served below this
-  // repository path, so production assets must retain the same prefix.
-  base: command === 'serve' ? '/' : '/ascii-studio/',
-}))
+  base: '/',
+})

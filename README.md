@@ -1,6 +1,6 @@
 # ASCII animation
 
-A browser based ASCII animation rendered by a C++17 triangle rasterizer compiled to WebAssembly. The reusable engine handles perspective projection, directional lighting, a depth buffer, character shading, and color. Its scenes follow a procedural butterfly, betta fish and school, and a blooming rose.
+A browser based ASCII animation rendered by a C++17 triangle rasterizer compiled to WebAssembly. The reusable engine handles perspective projection, directional lighting, a depth buffer, character shading, and color. Its scenes follow a butterfly, a betta fish and to finalize a blooming rose.
 
 ## Local run
 

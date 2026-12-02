@@ -24,8 +24,6 @@ npm run build
 
 `engine/include/choreography.hpp` holds all cue timings in seconds on the decoded audio playback clock. The MP3 stays local and is never bundled into builds.
 
-GitHub Actions runs the native WebAssembly and frontend production builds on pushes to `main` and pull requests. The workflow does not publish the site.
-
 The supplied track was checked locally with `ffprobe` and an RMS/silence scan. The final sustained silence begins at 313.69 seconds. The fish transformations now begin at 145 seconds; the rose starts forming at 202 seconds, begins blooming at 217 seconds, reaches full bloom at 241 seconds, and reveals the final line at 242 seconds. This gives the rose more than a minute on screen before the final fade. The butterfly-to-fish handoff is placed around the rise near 58 seconds.
 
 ## Geometry references

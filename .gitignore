@@ -66,3 +66,14 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# App and generated WebAssembly output
+node_modules/
+dist/
+engine/build/
+engine/build-native/
+*.wasm
+/public/engine/ascii_engine.js
+*.mp3
+*.wav
+*.m4a
